@@ -1,49 +1,35 @@
 # MotGen
 
-MotGen is a bacterial motility generator that combines MATLAB-based image analysis with a Python machine learning workflow. The project demonstrates how tracking data from live-cell imaging can drive generative models for motility statistics and environment prediction while highlighting skills relevant to computer vision, machine learning, and data engineering roles.
+MotGen is a bacterial motility generator. It combines MATLAB image analysis with a conditional generative adversarial network (GAN) in PyTorch.
 
 ![Schematic](https://github.com/bgmseo/MotGen/assets/118337203/64635022-256d-43b4-8b75-b805f9378bc9)
 
-## Project highlights
+## What is in this repository
 
--  Image analysis : MATLAB image processing pipeline that extracts 15 motility features from time-lapse TIFF stacks.
--  Deep learning : GAN-based workflow in Python notebooks for synthesizing motility statistics and performing task-incremental learning.
--  Predictive modeling : Environment inference notebooks to estimate conditions such as pH and temperature from desired motility profiles.
--  Reusability : Example notebooks and scripts can serve as templates for cell-tracking projects or for augmenting motility datasets.
--  Experiment traceability : README, folder layout, and sample data are aligned so reviewers can reproduce results with minimal setup.
+- `BacTracking/`: MATLAB code that finds and tracks moving bacteria in a TIFF stack. `tracktest_BGM.m` runs `locatebeads.m` and `trackbeads.m`, and saves the tracks (position, area, frame). `trackmovie.m` draws the tracks on the video, but it needs an old MATLAB version (`avifile`) and an `imageread` function that is not included.
+- `ML/generatemotility.ipynb`: generates motility statistics for a chosen pH and temperature with a trained generator.
+- `ML/Motility_Prediction.ipynb`: estimates the pH and temperature that move two motility features toward a target, using the gradient of the trained generator.
+- `ML/VectorData_loader.py`: small PyTorch dataset helpers.
+- `ML/env_map2`: mean and standard deviation used for normalization. This file is from a nine-feature training run, so it does not match the notebooks, which use ten features.
 
-## Tech stack & career highlights
+## What is not in this repository
 
--  Languages : MATLAB (image analysis), Python (3.5+ for ML notebooks, obejct tracking)
--  Frameworks : TensorFlow 2.5+, GAN-based generative modeling for data augmentation and conditional synthesis
--  Core libraries : NumPy, pandas, Matplotlib, OS/Sys utilities for data wrangling and visualization
--  MLOps-friendly assets : Notebook-first experiments that can be refactored into pipelines; clear dependency list for reproducible setups
--  Tooling : Jupyter Notebook for iterative exploration and visualization; MATLAB Image Processing Toolbox for feature extraction
+These files are needed to run the two notebooks, and are not here at the moment:
+
+- the trained generators (`ML/models/GGG_final` and `ML/models/GG_final`)
+- the normalization file for the ten-feature model
+- the training and test data, and the training notebook
+- the sample video (`exp126_8bit.tif`) and the code that computes motility features from tracks
 
 ## Requirements
 
-- TensorFlow (>= 2.5.0)
-- Python (>= 3.5)
-- Python packages: `numpy`, `pandas`, `os`, `sys`, `matplotlib`
-- MATLAB Image Processing Toolbox
-
-## Getting started
-
-1.  Clone or download  the repository and obtain the trained models (if available for your use case).
-2.  Set up Python environment  with the dependencies listed above (a virtual environment is recommended).
-3.  Prepare MATLAB  with the Image Processing Toolbox for running the BacTracking workflow.
+- Python with `torch`, `numpy`, `matplotlib`, `seaborn`
+- MATLAB with the Image Processing Toolbox (tracking only)
 
 ## Usage
 
-### Image analysis: BacTracking
-
-- Inside `Samplevideo.zip`, `exp126_8bit.tif` contains sample bacteria live-cell imaging saved as a TIFF stack.
-- Run `tracktest_BGM.m` to track moving bacteria and export the 15-feature motility statistics.
-
-### Generative model: ML notebooks
-
-- Run `generatemotility.ipynb` to generate bacterial motility statistics in given conditions using the GAN workflow.
-- Run `Motility_Predictions.ipynb` to predict environmental features (e.g., pH, temperature) that would produce desired motility statistics.
+1. Tracking: put your 8-bit TIFF stack in `BacTracking/`, set the file name in `tracktest_BGM.m`, and run it.
+2. Notebooks: put the trained generators in `ML/models/` and the matching normalization file at `ML/env_map2`, then run from the `ML` folder. If a file is missing or does not match, the notebook stops and says which one.
 
 ## Contact
 
